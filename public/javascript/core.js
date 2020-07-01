@@ -1,13 +1,13 @@
 /* eslint-disable */
-/// FOR OMAR PLEASE FILL IN HEADER AND COMMENT FILE SIMILAR TO HOW DATA.JS IS DONE
 //
-//  Account.js
+//  core.js
 //  Raedam 
 //
-//  Created on FILL IN. Modified on FILL IN by FILL IN.
+//  Created on 10/25/2019. Modified on 6/30/2020 by Omar Waked.
 //  Copyright © 2020 Raedam. All rights reserved.
 //
 // DESCRIPTION OF FILE
+
 var firebaseConfig = {
     apiKey: "REDACTED",
     authDomain: "theory-parking.firebaseapp.com",
