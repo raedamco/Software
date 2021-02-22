@@ -74,6 +74,10 @@ messaging
     // ...
   });
 
+messaging.onMessage(function (payload) {
+  console.log("onMessage", payload);
+});
+
 // messaging.usePubilcVapidKey('REDACTED');
 // messaging.requestPermission().then(function(){
 //     console.log("have Permission");
