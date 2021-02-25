@@ -79,7 +79,9 @@ messaging.onMessage(function (payload) {
   console.log(payload.notification);
   const title = payload.notification.title;
   const message = payload.notification.body;
-  createMessage(title, message);
+  createMessage(title, message).then(() => {
+    addMessage(title, message);
+  });
 });
 
 // messaging.usePubilcVapidKey('REDACTED');
