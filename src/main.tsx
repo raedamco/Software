@@ -1,4 +1,11 @@
-import { StrictMode, useEffect, useState } from "react";
+import {
+  StrictMode,
+  useCallback,
+  useEffect,
+  useLayoutEffect,
+  useRef,
+  useState,
+} from "react";
 import { createRoot } from "react-dom/client";
 import {
   ArrowUpRight,
@@ -62,17 +69,30 @@ function App() {
     const timer = setTimeout(() => setMessage(""), 3500);
     return () => clearTimeout(timer);
   }, [message]);
+  const returnTarget = useRef("");
+  const closeDetails = useCallback(() => {
+    returnTarget.current = picked;
+    select("");
+  }, [picked]);
+  // A review can remove the selected space from the filtered list.
+  // Wait for React to commit the new rows before choosing a focus target.
+  useLayoutEffect(() => {
+    if (picked || !returnTarget.current) return;
+    const target =
+      document.getElementById("space-" + returnTarget.current) ??
+      document.querySelector<HTMLButtonElement>(
+        '.legend button[aria-pressed="true"]',
+      );
+    returnTarget.current = "";
+    target?.focus();
+  }, [picked]);
   useEffect(() => {
     function onKey(event: KeyboardEvent) {
-      if (event.key === "Escape" && picked) close();
+      if (event.key === "Escape" && picked) closeDetails();
     }
     window.addEventListener("keydown", onKey);
     return () => window.removeEventListener("keydown", onKey);
-    function close() {
-      select("");
-      document.getElementById("space-" + picked)?.focus();
-    }
-  }, [picked]);
+  }, [picked, closeDetails]);
   function change(next: Level) {
     select("");
     setLevel(next);
@@ -96,8 +116,7 @@ function App() {
     setMessage(
       `Space ${picked} ${done ? "returned to queue" : "marked reviewed"}`,
     );
-    select("");
-    document.getElementById("space-" + picked)?.focus({ preventScroll: true });
+    closeDetails();
   }
   return (
     <>
@@ -214,14 +233,7 @@ function App() {
               select={select}
             />
             {selected ? (
-              <Details
-                space={selected}
-                back={() => {
-                  select("");
-                  document.getElementById("space-" + picked)?.focus();
-                }}
-                resolve={resolve}
-              />
+              <Details space={selected} back={closeDetails} resolve={resolve} />
             ) : (
               <Queue queue={queue} events={events} select={select} />
             )}

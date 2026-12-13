@@ -105,10 +105,15 @@ test.describe("Touch screens", () => {
   });
 });
 
-test("No automatic WCAG A or AA findings in map, details and occupancy views", async ({
+test("No automatic WCAG A or AA findings in map, list, details and occupancy views", async ({
   page,
 }) => {
-  for (const selector of [null, "#space-B14", "#analytics"]) {
+  for (const selector of [
+    null,
+    'button[aria-label="Space list"]',
+    "#space-B14",
+    "#analytics",
+  ]) {
     if (selector) await page.locator(selector).click();
     const result = await new AxeBuilder({ page })
       .withTags(["wcag2a", "wcag2aa", "wcag21a", "wcag21aa"])
@@ -138,4 +143,42 @@ test("Deep links select matching levels and reject unknown spaces", async ({
   await page.goto("/?view=occupancy&level=3");
   await expect(page.locator("select")).toHaveValue("3");
   await expect(page.locator(".readout")).toContainText("21 occupied");
+});
+
+test("List rows use visible names and keep keyboard focus after a review", async ({
+  page,
+}) => {
+  await page.getByRole("button", { name: "Space list" }).click();
+  await expect(page.locator("#space-B12")).toHaveAccessibleName("B12 Paid");
+  await expect(page.locator("#space-B14")).toHaveAccessibleName(
+    "B14 Session expired",
+  );
+  const review = page.getByRole("button", { name: "Review", exact: true });
+  await review.click();
+  await page.locator("#space-B14").click();
+  await page.locator("#resolve").click();
+  await expect(review).toBeFocused();
+  await expect(page.locator("#space-B14")).toHaveCount(0);
+  await page.getByRole("button", { name: "Reviewed", exact: true }).click();
+  await expect(page.locator("#space-B14")).toHaveAccessibleName("B14 Reviewed");
+  await page.locator("#space-B14").click();
+  await page.locator("#undo").click();
+  await expect(page.locator("#space-B14")).toBeFocused();
+  await page.locator(".alert").first().click();
+  await page.locator("#resolve").click();
+  await expect(page.locator(".bay")).toHaveCount(40);
+});
+
+test("Escape and Back return focus to the filter if a queue item is outside the list", async ({
+  page,
+}) => {
+  await page.getByRole("button", { name: "Space list" }).click();
+  const open = page.getByRole("button", { name: "Open", exact: true });
+  await open.click();
+  await page.locator(".alert").first().click();
+  await page.keyboard.press("Escape");
+  await expect(open).toBeFocused();
+  await page.locator(".alert").first().click();
+  await page.locator(".back").click();
+  await expect(open).toBeFocused();
 });

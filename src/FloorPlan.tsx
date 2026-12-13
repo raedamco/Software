@@ -6,7 +6,7 @@ import {
   List,
   Grid2X2,
 } from "lucide-react";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import type { Space, Status } from "./garage";
 
 const names: Record<Status | "all", string> = {
@@ -128,6 +128,10 @@ export function FloorPlan({ spaces, picked, select }: FloorProps) {
   const [list, setList] = useState(false);
   const reviewed = spaces.some((s) => s.status === "reviewed");
   const active = filter === "reviewed" && !reviewed ? "all" : filter;
+  // Forget an unavailable filter so it cannot silently reactivate on the next review.
+  useEffect(() => {
+    if (filter !== active) setFilter(active);
+  }, [active, filter]);
   const shown = spaces.filter((s) => active === "all" || s.status === active);
   const display = (s: Space) => {
     const selected = picked === s.id;
@@ -137,7 +141,11 @@ export function FloorPlan({ spaces, picked, select }: FloorProps) {
         key={s.id}
         id={"space-" + s.id}
         aria-pressed={selected}
-        aria-label={`${s.id}, ${s.reason ?? names[s.status]}${s.status === "reviewed" ? ", reviewed" : ""}`}
+        aria-label={
+          list
+            ? undefined
+            : `${s.id}, ${s.reason ?? names[s.status]}${s.status === "reviewed" ? ", reviewed" : ""}`
+        }
         onClick={() => select(s.id)}
         className={`bay ${s.status} ${muted ? "muted" : ""}`}
       >
@@ -158,7 +166,7 @@ export function FloorPlan({ spaces, picked, select }: FloorProps) {
             <Check size={12} />
           </i>
         )}
-        {s.status === "review" && <i>!</i>}
+        {s.status === "review" && <i aria-hidden="true">!</i>}
         {list && (
           <span className="list-status">
             {s.status === "review" ? s.reason : names[s.status]}
