@@ -7,7 +7,7 @@
 
 [![An attendant checks B12 and B14, marks an expired session reviewed, then examines noon occupancy](docs/enforcement.gif)](docs/enforcement.mp4)
 
-**[Watch the 16-second walkthrough](docs/enforcement.mp4)** or [play it in your browser](https://raedam-front-facing-website.web.app/media/enforcement.mp4). The film follows one shift in the working console, using simulated sensor readings and parking sessions.
+**[Watch the screen recording](docs/enforcement.mp4)** or [play it in your browser](https://raedam-front-facing-website.web.app/media/enforcement.mp4). The film follows one shift in the working console, using simulated sensor readings and parking sessions.
 
 | | | |
 |:---:|:---:|:---:|
