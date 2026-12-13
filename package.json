@@ -1,44 +1,38 @@
 {
-	"name": "raedam-software",
-	"version": "1.0.0",
-	"private": true,
-	"dependencies": {
-		"@testing-library/jest-dom": "^6.1.4",
-		"@testing-library/react": "^14.1.2",
-		"@testing-library/user-event": "^14.5.1",
-		"apexcharts": "^4.0.0",
-		"firebase": "^10.7.1",
-		"react": "^18.2.0",
-		"react-apexcharts": "^1.7.0",
-		"react-dom": "^18.2.0",
-		"react-router-dom": "^6.20.1",
-		"react-scripts": "5.0.1",
-		"react-usestateref": "^1.0.5",
-		"sweetalert2": "^11.10.1",
-		"web-vitals": "^3.5.0"
-	},
-	"scripts": {
-		"start": "react-scripts start",
-		"build": "react-scripts build",
-		"test": "react-scripts test",
-		"eject": "react-scripts eject"
-	},
-	"eslintConfig": {
-		"extends": [
-			"react-app",
-			"react-app/jest"
-		]
-	},
-	"browserslist": {
-		"production": [
-			">0.2%",
-			"not dead",
-			"not op_mini all"
-		],
-		"development": [
-			"last 1 chrome version",
-			"last 1 firefox version",
-			"last 1 safari version"
-		]
-	}
+  "name": "raedam-enforcement",
+  "private": true,
+  "version": "2.0.0",
+  "type": "module",
+  "engines": {
+    "node": ">=24"
+  },
+  "scripts": {
+    "dev": "vite",
+    "start": "vite",
+    "build": "tsc --noEmit && vite build",
+    "preview": "vite preview",
+    "test": "node --test tests/garage.test.mjs",
+    "test:e2e": "playwright test",
+    "format": "prettier --write src tests scripts *.ts package.json tsconfig.json firebase.json index.html README.md",
+    "check": "npm test && npm run build && npm run test:e2e",
+    "screenshots": "npm run build && node scripts/screenshots.mjs"
+  },
+  "dependencies": {
+    "@fontsource-variable/geist": "^5.3.1",
+    "@fontsource-variable/geist-mono": "^5.3.1",
+    "lucide-react": "^1.91.0",
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1"
+  },
+  "devDependencies": {
+    "@axe-core/playwright": "^4.14.1",
+    "@playwright/test": "^1.66.0",
+    "@types/node": "^24.19.5",
+    "@types/react": "^19.3.3",
+    "@types/react-dom": "^19.3.0",
+    "@vitejs/plugin-react": "^6.3.1",
+    "prettier": "^3.10.2",
+    "typescript": "^7.0.2",
+    "vite": "^8.4.2"
+  }
 }
