@@ -1,61 +1,56 @@
 # Raedam · Parking enforcement
 
-[Open the console](https://theory-parking.web.app/) · [Watch the 16-second demo](docs/enforcement.mp4) · [View the project](https://raedam-front-facing-website.web.app/) · [Explore facility operations](https://raedam-internal.web.app/)
+**The paid hour ended at 2 PM. Is the car still there?** At Riverplace Garage, the sensor above B14 still sees a vehicle 18 minutes later. Raedam puts that space at the top of the attendant’s list, with the arrival time and payment history in one timeline.
 
-At 2:18 PM in Portland, 30 of the 40 spaces on Level 2 are occupied. Four need a closer look. The Raedam console pairs each sensor reading with the corresponding parking session to show an operator where to start.
+[![Console checks](https://github.com/raedamco/Software/actions/workflows/check.yml/badge.svg)](https://github.com/raedamco/Software/actions/workflows/check.yml)
+[**Try the browser demo**](https://raedam-front-facing-website.web.app/#enforcement) · [Open the floor plan](https://theory-parking.web.app/) · [Facility operations](https://raedam-internal.web.app/)
 
-[![Raedam floor plan and review queue for Level 2 at Riverplace Garage](public/preview.png)](https://theory-parking.web.app/)
+[![An attendant checks B12 and B14, marks an expired session reviewed, then examines noon occupancy](docs/enforcement.gif)](docs/enforcement.mp4)
 
-## Walk through a shift
+**[Watch the 16-second walkthrough](docs/enforcement.mp4)** or [play it in your browser](https://raedam-front-facing-website.web.app/media/enforcement.mp4). The film follows one shift in the working console, using simulated sensor readings and parking sessions.
 
-1. Open [space B12](https://theory-parking.web.app/?space=B12). A vehicle arrived at 2:14 PM. Its paid hour started one minute later.
-2. Inspect [space B14](https://theory-parking.web.app/?space=B14). The session expired 18 minutes ago, and the sensor still detects a vehicle.
-3. Choose **Mark reviewed**. The case leaves the queue. The occupancy count and original payment record stay the same. Choose B14 again to reopen it.
-4. Compare [occupancy across levels](https://theory-parking.web.app/?view=occupancy). Hover, tap or use the keyboard to check hourly readings. Select **Reset** to replay the scenario.
+| | | |
+|:---:|:---:|:---:|
+| [![Level 2 floor plan](public/preview.png)](public/preview.png) | [![B14 sensor status and payment timeline](docs/review.png)](docs/review.png) | [![Hourly occupancy at noon](docs/occupancy.png)](docs/occupancy.png) |
+| **Find the exceptions.** Four of 30 occupied spaces need a check. | **Inspect B14.** A paid hour ended at 2 PM. The space is still occupied. | **Compare demand.** Level 2 peaked at 36 of 40 spaces at noon. |
 
-| Space review                                                                                        | Occupancy by hour                                                                                                |
-| --------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------- |
-| [![Review a simulated expired session](docs/review.png)](https://theory-parking.web.app/?space=B14) | [![Compare the three garage levels at noon](docs/occupancy.png)](https://theory-parking.web.app/?view=occupancy) |
+## Try a review
 
-The garage, vehicle movements, payments and sensor readings are simulated. Review actions only update this tab. Refreshing clears them. The demo never issues citations or processes payments.
+1. Open [B12](https://theory-parking.web.app/?space=B12). The car arrived at 2:14 PM. The driver paid one minute later and has 57 minutes left.
+2. Open [B14](https://theory-parking.web.app/?space=B14) and choose **Mark reviewed**. The queue drops from four to three. The occupancy count stays at 30 because the car is still there.
+3. Select **Reviewed**, open B14, then choose **Reopen review**. Switch to **Space list** to filter by status.
+4. Explore [occupancy by hour](https://theory-parking.web.app/?view=occupancy). Select noon, then switch levels to compare demand at the same time. **Reset** takes you back to the start.
+
+## What’s verified
+
+| Check | Local result |
+| --- | --- |
+| [Garage model and Hosting configuration](tests/garage.test.mjs) | Five passing tests cover 120 spaces, event times, queue changes, chart totals and deployment scope. |
+| [Browser behavior](tests/console.spec.ts) | Eight passing Chromium tests cover reviews, filters, deep links, touch layouts, keyboard focus and automated accessibility checks. |
+| [Production build](package.json) | Node.js 24, TypeScript and Vite produce a static site. The browser tests run against this build with the Hosting content policy applied. |
+
+**Limits.** This reconstruction uses a fixed clock and fictional data. A review stays in the current tab until reset or reload. The console has no live sensor or payment connection and cannot issue a citation. Automated accessibility checks cover selected screens. They do not establish full accessibility conformance.
 
 ## Run locally
 
-Use Node.js 24 or newer and npm.
+Use Node.js 24 or newer and npm. No accounts, credentials or environment files are needed.
 
 ```sh
+git clone https://github.com/raedamco/Software.git
+cd Software
 npm ci
 npm run dev
 ```
 
-Vite prints the local address. No accounts, credentials or environment files are needed.
+Open the local address printed by Vite. For the same checks used by [CI](.github/workflows/check.yml), run the following commands.
 
-| Command                           | Purpose                                                                     |
-| --------------------------------- | --------------------------------------------------------------------------- |
-| `npm test`                        | Check garage totals, event times, review semantics and Hosting scope.       |
-| `npm run build`                   | Type-check the application and generate the static site in `dist/`.         |
-| `npm run preview`                 | Serve the production build on localhost.                                    |
-| `npx playwright install chromium` | Install the browser for tests and screenshots.                              |
-| `npm run check`                   | Run unit tests, build, then run Playwright with the Hosting content policy. |
-| `npm run screenshots`             | Rebuild and capture the three images in this README.                        |
-
-Set `BROWSER_CHANNEL=chrome` to use an installed copy of Chrome for tests or screenshots.
+```sh
+npx playwright install chromium
+npm run check
+```
 
 ## How it works
 
-- [garage.ts](src/garage.ts) holds the three levels, the fixed scenario clock and the review queue. All timestamps use minutes after local midnight.
-- [FloorPlan.tsx](src/FloorPlan.tsx) draws the garage and vehicle silhouettes. Use the legend to highlight matching spaces or switch to a filtered list.
-- [Review.tsx](src/Review.tsx) renders the activity feed, sensor status and session timeline.
-- [Occupancy.tsx](src/Occupancy.tsx) compares levels and connects hourly samples to the current count.
-- [Browser tests](tests/console.spec.ts) exercise the same flow as the public console, plus deep links, narrow layouts and automated accessibility checks.
+The floor plan, queue and chart share [one garage model](src/garage.ts). A review changes the operator’s decision for a space while preserving the sensor reading and payment record. The [technical guide](docs/console.md) explains how the views stay in sync, how to add a scenario, and how to reproduce the screenshots and release build.
 
-The React and TypeScript client serves its own fonts, icons and data. The retired authentication, Firestore and payment clients are outside this public build. Related components live in the [driver app and emulator services](https://github.com/raedamco/Apps) and [sensor firmware](https://github.com/raedamco/Firmware) repositories. [Third-party notices](public/third-party-notices.txt) accompany the bundle.
-
-## Hosting
-
-The [Hosting configuration](firebase.json) targets the `theory-parking` site explicitly. Only `dist/` is published. CI runs checks without deployment credentials. An authorized maintainer can release a verified build using the Firebase CLI.
-
-```sh
-npm run check
-firebase deploy --project theory-parking --only hosting
-```
+The [driver app](https://github.com/raedamco/Apps), [sensor firmware](https://github.com/raedamco/Firmware) and [facility dashboard](https://github.com/raedamco/Admin-Website) show the other parts of the project.
